@@ -1,22 +1,24 @@
-/* Sdílené barvy a prvky vizuálu Breakfast Talks */
+/* Sdílené barvy a prvky vizuálu – obecný styl v modrých barvách FBMI ČVUT.
+   Pro jinou akci stačí změnit proměnné níže a logo v assets/logo.png. */
 :root {
-  --bg: #0a0a0c;
-  --bg-2: #141417;
-  --line: rgba(255, 255, 255, 0.14);
-  --text: #ffffff;
-  --muted: rgba(255, 255, 255, 0.66);
-  --violet: #7b3cf5;
-  --pink: #ff2e8a;
-  --orange: #ff8a3c;
-  --grad: linear-gradient(135deg, #ff2e8a 0%, #8b3dff 52%, #ff8a3c 100%);
-  --grad-warm: linear-gradient(160deg, #ff2e8a 0%, #e0484f 55%, #ff9a3c 100%);
-  --radius: 4px;
-  --font: "Montserrat", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --navy: #00264d;
+  --blue: #0065bd;
+  --blue-2: #1a7fd6;
+  --sky: #e8f1fb;
+  --bg: #f3f6fa;
+  --card: #ffffff;
+  --text: #0f1b2d;
+  --muted: #5b6b80;
+  --line: #dbe3ee;
+  --accent: #0065bd;
+  --hero-grad: linear-gradient(135deg, #00264d 0%, #003f7f 55%, #0065bd 100%);
+  --radius: 10px;
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
 * { box-sizing: border-box; }
-
 html, body { margin: 0; }
+[hidden] { display: none !important; }
 
 body {
   font-family: var(--font);
@@ -25,36 +27,33 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Organické barevné skvrny jako na plakátu */
-.blob {
+/* Jemné dekorativní kruhy v záhlaví */
+.deco {
   position: absolute;
+  border-radius: 50%;
   pointer-events: none;
-  background: var(--grad);
-  border-radius: 58% 42% 55% 45% / 52% 60% 40% 48%;
-  filter: saturate(1.1);
+  border: 2px solid rgba(255, 255, 255, 0.12);
   z-index: 0;
 }
-.blob.warm { background: var(--grad-warm); }
 
 .kicker {
-  font-weight: 800;
-  letter-spacing: 0.01em;
+  font-weight: 700;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
 .display {
-  font-weight: 900;
-  line-height: 0.92;
+  font-weight: 800;
+  line-height: 1.08;
   letter-spacing: -0.02em;
-  text-transform: uppercase;
   margin: 0;
 }
 
 .label {
-  color: var(--violet);
-  font-weight: 800;
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
+  color: var(--blue);
+  font-weight: 700;
+  font-size: 0.74rem;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
@@ -64,20 +63,20 @@ body {
   bottom: 24px;
   transform: translate(-50%, 40px);
   opacity: 0;
-  background: #fff;
-  color: #111;
+  background: var(--navy);
+  color: #fff;
   padding: 12px 18px;
   border-radius: 999px;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.95rem;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 10px 30px rgba(0, 38, 77, 0.3);
   transition: all 0.25s ease;
   z-index: 100;
   max-width: calc(100vw - 32px);
   text-align: center;
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
-.toast.error { background: #ffe1e6; color: #8a0624; }
+.toast.error { background: #b3123c; }
 
 .sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;

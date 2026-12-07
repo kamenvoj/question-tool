@@ -1,7 +1,12 @@
-# Otázky pro panelovou diskuzi
+# Otázky pro přednášející (question-tool)
 
-Jednoduchá webová aplikace pro anonymní otázky studentů během panelové diskuze.
-Poprvé použita na akci **Breakfast Talks – From Lab to Market** (26. 11. 2026, Vector Space, NTK).
+Jednoduchá webová aplikace pro anonymní otázky publika během panelové diskuze nebo konference.
+Použita na Breakfast Talks (26. 11. 2026) a Studentské vědecké konferenci FBMI ČVUT (11. 12. 2026).
+
+**Sály a bloky (volitelné):** v Nastavení moderátora lze zadat sály (kód + název). Každý sál má vlastní
+odkaz/QR kód (`?sal=<kód>`), studenti se mohou mezi sály přepínat. Prezentující mají jméno, název prezentace,
+sál a blok; moderátor u sálu volí **aktivní blok** a studenti pak vybírají jen z jeho prezentujících
+a vidí jen jeho otázky. Bez zadaných sálů se aplikace chová jako jedna akce.
 
 ## Stránky
 
@@ -9,7 +14,7 @@ Poprvé použita na akci **Breakfast Talks – From Lab to Market** (26. 11. 202
 |---|---|---|
 | `index.html` | studenti (z QR kódu, mobil) | položit otázku a vybrat adresáta, prohlížet a filtrovat otázky, hlasovat |
 | `moderator.html` | moderátoři (PC) | všechny otázky živě, fronta s pořadím, označení „položeno“, skrytí, smazání, ovládání projekce, nastavení |
-| `projekce.html` | plátno / projektor | úvod s QR kódem, aktuální otázka, nebo fronta otázek, vše řídí moderátor |
+| `projekce.html?sal=<kód>` | plátno / projektor | úvod s QR kódem sálu, aktuální otázka, nebo fronta otázek, vše řídí moderátor |
 
 ## Soukromí
 
@@ -37,6 +42,8 @@ Poprvé použita na akci **Breakfast Talks – From Lab to Market** (26. 11. 202
 7. **Project settings → Your apps → Web app:** zkopírovat `firebaseConfig` do `js/firebase-config.js`.
 8. **GitHub → Settings → Pages:** Source *Deploy from a branch*, branch `main`, složka `/ (root)`.
 
+Vzhled: barvy v `css/brand.css`, logo v `assets/`.
+
 ## Použití na další akci
 
 1. V moderátorském panelu: **Nastavení → Data → Exportovat** (pokud chcete otázky uchovat), pak **Smazat vše**.
@@ -48,12 +55,13 @@ Poprvé použita na akci **Breakfast Talks – From Lab to Market** (26. 11. 202
 
 ```
 config/event        {kicker, title, subtitle, open}
-config/targets/{id} {name, note?, order}
-questions/{qid}     {text, target ('all' | id adresáta), createdAt, asked?, askedAt?}
+config/rooms/{kód}  {name, order, activeBlock?}
+config/targets/{id} {name, note? (název prezentace), room?, block?, order}
+questions/{qid}     {text, target ('all' | id adresáta), room?, block?, createdAt, asked?, askedAt?}
 authors/{qid}       uid autora (čte jen moderátor, slouží pravidlům)
 votes/{qid}/{uid}   true
 lastPost/{uid}      čas poslední otázky (omezení frekvence)
 hidden/{qid}        skryté otázky (jen moderátor)
 queue/{qid}         {order} fronta moderátora
-projection          {mode: idle | question | queue | blank, current}
+projection/{kód sálu | _all}  {mode: idle | question | queue | blank, current}
 ```

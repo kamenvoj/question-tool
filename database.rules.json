@@ -16,6 +16,8 @@
         "createdAt": { ".validate": "newData.isNumber() && (newData.val() === now || auth.uid === 'ufKKs9qV4sQtN5Kui9wCE08Ntl13')" },
         "asked": { ".validate": "newData.isBoolean() && auth.uid === 'ufKKs9qV4sQtN5Kui9wCE08Ntl13'" },
         "askedAt": { ".validate": "newData.isNumber() && auth.uid === 'ufKKs9qV4sQtN5Kui9wCE08Ntl13'" },
+        "room": { ".validate": "newData.isString() && (root.child('config/rooms').child(newData.val()).exists() || auth.uid === 'ufKKs9qV4sQtN5Kui9wCE08Ntl13')" },
+        "block": { ".validate": "newData.isString() && newData.val().length <= 40" },
         "$other": { ".validate": false }
       }
     },

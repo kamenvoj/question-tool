@@ -61,11 +61,60 @@ export function eventWithDefaults(ev) {
   return { ...DEFAULT_EVENT, ...(ev || {}) };
 }
 
-/** Seřazené adresáty: [{id, name, note, order}] */
+/** Klíč projekce, když akce nemá sály. */
+export const NO_ROOM = "_all";
+
+/** Přirozené řazení textu („Blok 2“ před „Blok 10“). */
+export const natural = (a, b) => String(a).localeCompare(String(b), "cs", { numeric: true, sensitivity: "base" });
+
+/** Seřazené adresáty: [{id, name, note, order, room, block}] */
 export function sortedTargets(targets) {
   return Object.entries(targets || {})
-    .map(([id, t]) => ({ id, name: t.name || "", note: t.note || "", order: t.order ?? 0 }))
+    .map(([id, t]) => ({
+      id, name: t.name || "", note: t.note || "", order: t.order ?? 0,
+      room: t.room || "", block: (t.block ?? "").toString().trim()
+    }))
     .sort((a, b) => a.order - b.order || a.name.localeCompare(b.name, "cs"));
+}
+
+/** Seřazené sály: [{id, name, order, activeBlock}] */
+export function sortedRooms(rooms) {
+  return Object.entries(rooms || {})
+    .map(([id, r]) => ({ id, name: r.name || id, order: r.order ?? 0, activeBlock: (r.activeBlock ?? "").toString() }))
+    .sort((a, b) => a.order - b.order || natural(a.name, b.name));
+}
+
+/** Bloky použité u prezentujících v sále (roomId "" = bez sálů). */
+export function roomBlocks(targets, roomId) {
+  const set = new Set();
+  sortedTargets(targets).forEach((t) => {
+    if ((t.room || "") === (roomId || "") && t.block) set.add(t.block);
+  });
+  return [...set].sort(natural);
+}
+
+/** Je prezentující v nabídce daného sálu a aktivního bloku? */
+export function targetInScope(t, roomId, activeBlock) {
+  if (roomId && (t.room || "") !== roomId) return false;
+  if (activeBlock && (t.block ?? "").toString().trim() !== activeBlock) return false;
+  return true;
+}
+
+/** Patří otázka do daného sálu a bloku? */
+export function questionInScope(q, roomId, block) {
+  if (roomId && (q.room || "") !== roomId) return false;
+  if (block && (q.block || "") !== block) return false;
+  return true;
+}
+
+/** Popisek prezentujícího: „Jméno – Název prezentace“. */
+export function targetLabel(t) {
+  return t.note ? `${t.name} – ${t.note}` : t.name;
+}
+
+/** Parametr ?sal= z adresy. */
+export function roomParam() {
+  try { return new URLSearchParams(location.search).get("sal") || ""; } catch { return ""; }
 }
 
 export function targetName(targets, id) {
@@ -77,9 +126,11 @@ export function voteCount(votes, qid) {
   return votes?.[qid] ? Object.keys(votes[qid]).length : 0;
 }
 
-/** Adresa studentské stránky (index.html ve stejné složce). */
-export function studentUrl() {
-  return new URL("./", location.href).href;
+/** Adresa studentské stránky (index.html ve stejné složce), volitelně s předvybraným sálem. */
+export function studentUrl(room = "") {
+  const u = new URL("./", location.href);
+  if (room) u.searchParams.set("sal", room);
+  return u.href;
 }
 
 /** Bezpečný přístup k localStorage (v některých prohlížečích může selhat). */

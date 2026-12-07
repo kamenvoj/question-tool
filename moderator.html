@@ -4,10 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <title>Moderátor – otázky</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/moderator.css">
 </head>
 <body>
@@ -32,20 +33,33 @@
       </div>
       <nav class="tabs" role="tablist">
         <button class="tab on" data-tab="questions" role="tab">Otázky</button>
+        <button class="tab" data-tab="people" role="tab">Prezentující</button>
         <button class="tab" data-tab="settings" role="tab">Nastavení</button>
       </nav>
       <div class="top-actions">
-        <a class="btn" href="projekce.html" target="_blank" rel="noopener">Otevřít projekci ↗</a>
+        <a class="btn" id="open-proj" href="projekce.html" target="_blank" rel="noopener">QR / projekce ↗</a>
         <button class="btn ghost" id="logout">Odhlásit</button>
       </div>
     </header>
+
+    <!-- Přepínač sálů (zobrazí se, když jsou zadané sály) -->
+    <div class="roombar" id="roombar" hidden>
+      <span class="roombar-label">Sál:</span>
+      <div class="room-switch" id="room-switch" role="group" aria-label="Výběr sálu"></div>
+      <div class="active-block" id="active-block-wrap" hidden>
+        <label for="active-block">Aktivní blok</label>
+        <select id="active-block"></select>
+        <span class="hint-inline">Studenti vidí jen prezentující a otázky aktivního bloku.</span>
+      </div>
+    </div>
 
     <!-- Záložka Otázky -->
     <main id="tab-questions" class="grid">
       <section class="col">
         <div class="col-head">
-          <h2>Všechny otázky <span id="all-count" class="muted"></span></h2>
+          <h2><span id="all-title">Všechny otázky</span> <span id="all-count" class="muted"></span></h2>
           <div class="filters">
+            <select id="f-block" aria-label="Blok"></select>
             <select id="f-target" aria-label="Adresát"></select>
             <select id="f-status" aria-label="Stav">
               <option value="open">Nepoložené</option>
@@ -87,27 +101,67 @@
           <h2>Moje fronta <span id="queue-count" class="muted"></span></h2>
           <button class="btn small ghost" id="queue-clean" title="Odebrat z fronty otázky označené jako položené">Odebrat položené</button>
         </div>
-        <p class="hint">Přidejte otázky tlačítkem „+ Do fronty“. Pořadí změníte přetažením nebo šipkami. Fronta je společná pro všechny moderátory.</p>
+        <p class="hint">Přidejte otázky tlačítkem „+ Do fronty“. Pořadí změníte přetažením nebo šipkami. Fronta je společná pro všechny moderátory a zobrazuje otázky vybraného sálu.</p>
         <ol id="queue-list" class="qlist queue"></ol>
         <p id="queue-empty" class="empty" hidden>Fronta je prázdná.</p>
+      </section>
+    </main>
+
+    <!-- Záložka Prezentující -->
+    <main id="tab-people" class="settings wide-settings" hidden>
+      <section class="card">
+        <h2>Prezentující <span id="people-scope" class="muted"></span></h2>
+        <p class="muted">Změna bloku nebo sálu se projeví hned: prezentující se objeví v nabídce studentů daného bloku. Název prezentace i blok jsou nepovinné. „Všem (obecná otázka)“ je v nabídce vždy.</p>
+        <div class="table-wrap">
+          <table class="people">
+            <thead>
+              <tr><th></th><th>Jméno</th><th>Název prezentace</th><th id="th-room">Sál</th><th>Blok</th><th></th></tr>
+            </thead>
+            <tbody id="people-body"></tbody>
+          </table>
+        </div>
+        <p id="people-empty" class="empty" hidden>Zatím žádní prezentující.</p>
+        <datalist id="blocks-dl"></datalist>
+
+        <h3>Přidat prezentujícího</h3>
+        <form id="target-form" class="target-add">
+          <input id="t-name" placeholder="Jméno" maxlength="80" required>
+          <input id="t-note" placeholder="Název prezentace (nepovinné)" maxlength="160">
+          <select id="t-room" aria-label="Sál"></select>
+          <input id="t-block" placeholder="Blok, např. Blok 1" maxlength="40" list="blocks-dl" class="short">
+          <button class="btn primary" type="submit">Přidat</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Hromadný import</h2>
+        <p class="muted">Zkopírujte řádky z Excelu (nebo text oddělený středníky) ve sloupcích <strong>Jméno | Název prezentace | Sál | Blok</strong>. Stačí jen jméno, ostatní sloupce jsou nepovinné. Sál lze zadat názvem nebo kódem (např. „C4“); když chybí, použije se vybraný sál nahoře.</p>
+        <textarea id="import-text" rows="7" placeholder="Jana Nováková	Analýza dat z MAUDE	C4	Blok 1&#10;Petr Svoboda	Exoskelet pro rehabilitaci	C1	Blok 2"></textarea>
+        <p class="btn-row">
+          <button class="btn primary" id="import-btn">Importovat</button>
+          <span id="import-preview" class="muted"></span>
+        </p>
       </section>
     </main>
 
     <!-- Záložka Nastavení -->
     <main id="tab-settings" class="settings" hidden>
       <section class="card">
-        <h2>Odkaz pro studenty</h2>
-        <div class="qr-wrap">
-          <div id="qr" class="qr"></div>
-          <div>
-            <p><a id="student-link" href="./" target="_blank" rel="noopener"></a></p>
-            <p class="btn-row">
-              <button class="btn" id="copy-link">Kopírovat odkaz</button>
-              <a class="btn" id="qr-download" download="qr-otazky.gif">Stáhnout QR kód</a>
-            </p>
-            <p class="muted">QR kód je i na úvodní obrazovce projekce.</p>
-          </div>
-        </div>
+        <h2>Odkazy a QR kódy pro studenty</h2>
+        <p class="muted" id="qr-help">Každý QR kód otevře stránku s předvybraným sálem. Na stránce se lze mezi sály přepnout.</p>
+        <div id="qr-cards" class="qr-cards"></div>
+      </section>
+
+      <section class="card">
+        <h2>Sály</h2>
+        <p class="muted">Když nezadáte žádný sál, aplikace funguje jako jedna akce bez sálů. <strong>Kód</strong> se objeví v odkazu (např. <code>?sal=c4</code>) a po vytvoření ho nelze změnit, název ano.</p>
+        <ol id="rooms-list" class="targets"></ol>
+        <form id="room-form" class="target-add">
+          <input id="r-code" placeholder="Kód, např. c4" maxlength="20" pattern="[a-z0-9-]+" required class="short">
+          <input id="r-name" placeholder="Název, např. Malý sál C4" maxlength="60" required>
+          <button class="btn primary" type="submit">Přidat sál</button>
+        </form>
+        <p id="default-rooms-wrap"><button class="btn ghost small" id="default-rooms"></button></p>
       </section>
 
       <section class="card">
@@ -122,20 +176,8 @@
       </section>
 
       <section class="card">
-        <h2>Komu lze otázky položit</h2>
-        <p class="muted">„Všem (obecná otázka)“ je vždy na prvním místě a nejde smazat. Popis (nepovinný) se studentům zobrazí za jménem.</p>
-        <ol id="targets-list" class="targets"></ol>
-        <form id="target-form" class="target-add">
-          <input id="t-name" placeholder="Jméno" maxlength="80" required>
-          <input id="t-note" placeholder="Popis, např. firma (nepovinné)" maxlength="80">
-          <button class="btn primary" type="submit">Přidat</button>
-        </form>
-        <p><button class="btn ghost small" id="import-guests">Nahrát hosty z plakátu</button></p>
-      </section>
-
-      <section class="card">
         <h2>Skryté otázky <span id="hidden-count" class="muted"></span></h2>
-        <p class="muted">Skryté otázky studenti nevidí. Najdete je i v hlavní záložce ve filtru „Skryté“.</p>
+        <p class="muted">Skryté otázky studenti nevidí. Najdete je i v záložce Otázky ve filtru „Skryté“.</p>
         <ol id="hidden-list" class="qlist"></ol>
         <p id="hidden-empty" class="empty" hidden>Žádné skryté otázky.</p>
       </section>
@@ -145,10 +187,14 @@
         <p class="btn-row">
           <button class="btn" id="export-csv">Exportovat otázky (CSV)</button>
         </p>
-        <p><strong>Vymazat všechny otázky a hlasy.</strong> Seznam jmen a nastavení akce zůstanou. Akci nelze vrátit.</p>
+        <p><strong>Vymazat všechny otázky a hlasy</strong> (ve všech sálech). Prezentující, sály a nastavení akce zůstanou. Akci nelze vrátit.</p>
         <p class="btn-row">
           <input id="wipe-confirm" placeholder='Pro potvrzení napište SMAZAT' aria-label="Potvrzení smazání">
           <button class="btn danger" id="wipe" disabled>Smazat vše</button>
+        </p>
+        <p><strong>Smazat všechny prezentující.</strong> Hodí se před novou akcí.</p>
+        <p class="btn-row">
+          <button class="btn" id="wipe-people">Smazat prezentující</button>
         </p>
       </section>
     </main>

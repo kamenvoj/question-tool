@@ -4,28 +4,28 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>Projekce – otázky</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <title>QR kód / projekce – otázky</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,500;0,600;0,700;0,800;0,900;1,500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/brand.css">
   <link rel="stylesheet" href="css/projection.css">
 </head>
 <body>
   <div class="stage" id="stage">
-    <div class="bg"></div>
-    <div class="blob b1"></div>
-    <div class="blob b2"></div>
-    <div class="blob b3"></div>
-    <div class="blob warm b4"></div>
+    <div class="deco p1"></div>
+    <div class="deco p2"></div>
+    <img src="assets/logo-fbmi-negativ.svg" alt="FBMI ČVUT" class="plogo" id="plogo">
 
     <!-- Úvod + QR -->
     <section class="screen idle" id="s-idle">
       <div class="idle-text">
         <p class="kicker" id="ev-kicker"></p>
         <h1 class="display" id="ev-title"></h1>
+        <p class="room-name" id="room-name" hidden></p>
         <p class="sub" id="ev-subtitle"></p>
-        <p class="cta">Pošlete svou otázku panelistům.<br><em>Anonymně, z mobilu.</em></p>
+        <p class="cta">Pošlete svou otázku přednášejícím.<br><em>Anonymně, z mobilu.</em></p>
       </div>
       <div class="qr-box">
         <span class="label">Naskenujte</span>
@@ -55,8 +55,6 @@
       <div class="qr" id="qr-small"></div>
       <span>Ptejte se</span>
     </div>
-
-    <img src="assets/logos.png" alt="" class="logos" id="logos">
   </div>
 
   <button class="fs-btn" id="fs-btn">Celá obrazovka (F)</button>

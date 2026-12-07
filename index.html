@@ -3,31 +3,36 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0a0a0c">
+  <meta name="theme-color" content="#00305e">
   <meta name="robots" content="noindex">
-  <title>Breakfast Talks – vaše otázky</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <title>Otázky pro přednášející</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,500;0,600;0,700;0,800;0,900;1,500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/brand.css">
   <link rel="stylesheet" href="css/student.css">
 </head>
 <body>
   <header class="hero">
-    <div class="blob b1"></div>
-    <div class="blob b2"></div>
-    <div class="blob b3"></div>
+    <div class="deco d1"></div>
+    <div class="deco d2"></div>
     <div class="hero-inner">
-      <p class="kicker" id="ev-kicker">FROM LAB TO MARKET /</p>
-      <h1 class="display" id="ev-title">BREAKFAST TALKS</h1>
-      <p class="hero-sub" id="ev-subtitle">Podnikavost ve zdravotnických technologiích</p>
-      <p class="hero-note">Zeptejte se panelistů. <em>Anonymně, bez registrace.</em></p>
+      <img src="assets/logo-fbmi-negativ.svg" alt="FBMI ČVUT" class="logo">
+      <p class="kicker" id="ev-kicker"></p>
+      <h1 class="display" id="ev-title">Studentská vědecká konference</h1>
+      <p class="hero-sub" id="ev-subtitle">Otázky pro přednášející</p>
+      <p class="hero-note">Anonymně, bez registrace.</p>
+
+      <nav class="rooms" id="rooms" aria-label="Výběr sálu" hidden></nav>
+      <p class="block-info" id="block-info" hidden></p>
     </div>
   </header>
 
   <main class="wrap">
     <section class="card ask" aria-labelledby="ask-h">
       <h2 id="ask-h" class="sr-only">Položit otázku</h2>
+      <p class="pick-room" id="pick-room" hidden>Nejdřív nahoře vyberte sál, ve kterém jste.</p>
       <form id="ask-form" novalidate>
         <div class="field">
           <label class="label" for="ask-target">Komu je otázka určena</label>
@@ -40,7 +45,7 @@
           <textarea id="ask-text" rows="4" maxlength="300" placeholder="Napište otázku…" required></textarea>
           <div class="counter"><span id="ask-count">0</span> / 300</div>
         </div>
-        <button type="submit" class="btn-grad" id="ask-btn">Odeslat otázku</button>
+        <button type="submit" class="btn-main" id="ask-btn">Odeslat otázku</button>
         <p class="closed-msg" id="closed-msg" hidden>Příjem otázek je momentálně uzavřen.</p>
       </form>
     </section>
@@ -48,6 +53,7 @@
     <section class="questions" aria-labelledby="list-h">
       <div class="list-head">
         <h2 id="list-h">Otázky <span id="list-count" class="count"></span></h2>
+        <p class="list-scope" id="list-scope"></p>
       </div>
       <div class="filters">
         <label class="sr-only" for="f-target">Filtrovat podle adresáta</label>
@@ -69,8 +75,7 @@
   </main>
 
   <footer class="foot">
-    <img src="assets/logos.png" alt="Loga pořadatelů a partnerů" class="logos">
-    <p>Neukládáme vaše jméno, e-mail ani jiné osobní údaje. Ukládá se jen text otázky, panelista, kterému je určena, a čas odeslání. Aby šlo pro každou otázku hlasovat jen jednou, pamatuje si váš prohlížeč náhodný anonymní kód, který vás nijak neidentifikuje.</p>
+    <p>Neukládáme vaše jméno, e-mail ani jiné osobní údaje. Ukládá se jen text otázky, komu je určena, sál a čas odeslání. Aby šlo pro každou otázku hlasovat jen jednou, pamatuje si váš prohlížeč náhodný anonymní kód, který vás nijak neidentifikuje.</p>
   </footer>
 
   <script type="module" src="js/student.js"></script>

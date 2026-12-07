@@ -5,12 +5,13 @@
   --text: #16161a;
   --muted: #6b6b76;
   --line: #e2e2e8;
-  --violet: #7b3cf5;
-  --violet-soft: #f0e9ff;
-  --pink: #ff2e8a;
+  --violet: #0065bd;
+  --violet-soft: #e8f1fb;
+  --pink: #f28c00;
+  --navy: #00264d;
   --ok: #138a4b;
   --danger: #c0144f;
-  --font: "Montserrat", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 * { box-sizing: border-box; }
 body { margin: 0; font-family: var(--font); background: var(--bg); color: var(--text); font-size: 15px; }
@@ -31,7 +32,7 @@ h2 { font-size: 1.05rem; font-weight: 800; }
 .btn:hover { border-color: #c9c9d3; background: #fafafc; }
 .btn:disabled { opacity: 0.4; cursor: default; }
 .btn.primary { background: var(--violet); border-color: var(--violet); color: #fff; }
-.btn.primary:hover { background: #6a2be6; }
+.btn.primary:hover { background: #0057a3; }
 .btn.ghost { background: transparent; border-color: transparent; }
 .btn.ghost:hover { background: #ececf2; }
 .btn.small { padding: 5px 9px; font-size: 0.8rem; border-radius: 6px; }
@@ -50,8 +51,7 @@ input:focus, select:focus { outline: 2px solid var(--violet-soft); border-color:
 
 /* Přihlášení */
 .login { min-height: 100vh; display: grid; place-items: center; padding: 20px;
-  background: #0a0a0c radial-gradient(circle at 20% 20%, rgba(255, 46, 138, 0.35), transparent 40%),
-              radial-gradient(circle at 80% 80%, rgba(123, 60, 245, 0.4), transparent 45%); }
+  background: linear-gradient(135deg, #00264d 0%, #003f7f 55%, #0065bd 100%); }
 .login-card { background: #fff; padding: 28px; border-radius: 10px; width: min(380px, 100%); display: grid; gap: 14px; }
 .login-card h1 { font-size: 1.4rem; font-weight: 900; text-transform: uppercase; }
 .login-card label { display: grid; gap: 6px; font-weight: 700; font-size: 0.85rem; }
@@ -61,7 +61,7 @@ input:focus, select:focus { outline: 2px solid var(--violet-soft); border-color:
 .top {
   position: sticky; top: 0; z-index: 10;
   display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
-  background: #0a0a0c; color: #fff; padding: 10px 18px;
+  background: var(--navy); color: #fff; padding: 10px 18px;
 }
 .top .brand { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .top .brand strong { font-weight: 900; text-transform: uppercase; letter-spacing: 0.02em; }
@@ -82,7 +82,7 @@ input:focus, select:focus { outline: 2px solid var(--violet-soft); border-color:
 .col-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
 .filters { display: flex; flex-wrap: wrap; gap: 6px; }
 .filters input[type="search"] { width: 150px; }
-.queue-col { position: sticky; top: 70px; max-height: calc(100vh - 88px); overflow-y: auto; padding-right: 4px; }
+.queue-col { position: sticky; top: 130px; max-height: calc(100vh - 148px); overflow-y: auto; padding-right: 4px; }
 
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
 
@@ -157,4 +157,60 @@ input:focus, select:focus { outline: 2px solid var(--violet-soft); border-color:
   .queue-col { position: static; max-height: none; order: -1; }
   .tabs { margin-left: 0; }
   .form-grid { grid-template-columns: 1fr; }
+}
+
+/* Sály a aktivní blok */
+.roombar {
+  position: sticky; top: 56px; z-index: 9;
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  background: #fff; border-bottom: 1px solid var(--line); padding: 10px 18px;
+}
+.roombar-label { font-weight: 700; color: var(--muted); font-size: 0.85rem; }
+.room-switch { display: inline-flex; gap: 4px; background: #eef2f7; padding: 4px; border-radius: 10px; flex-wrap: wrap; }
+.rs { font: inherit; font-weight: 700; font-size: 0.92rem; border: 0; background: transparent; color: var(--text); padding: 8px 14px; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.rs:hover { background: #e2e8f0; }
+.rs.on { background: var(--violet); color: #fff; }
+.rs.all { font-weight: 600; color: var(--muted); }
+.rs.all.on { background: var(--navy); color: #fff; }
+.rs-count { background: #f28c00; color: #fff; border-radius: 999px; font-size: 0.72rem; padding: 1px 7px; font-weight: 800; }
+.rs.on .rs-count { background: #fff; color: var(--violet); }
+.active-block { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-left: 8px; padding: 6px 10px; border-radius: 10px; background: #fff7eb; border: 1px solid #f7d9a8; }
+.active-block.set { background: #e8f1fb; border-color: #b9d4f0; }
+.active-block label { font-weight: 800; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--violet); }
+.active-block select { font-weight: 700; min-width: 220px; }
+.hint-inline { color: var(--muted); font-size: 0.78rem; }
+.badge.room { background: var(--navy); color: #fff; }
+.badge.block { background: #e8f1fb; color: var(--violet); }
+.badge.live { background: #f28c00; color: #fff; margin-left: 6px; }
+
+/* Tabulka prezentujících */
+.wide-settings { max-width: 1200px; }
+.settings h3 { font-size: 0.95rem; margin: 18px 0 8px; }
+.table-wrap { overflow-x: auto; }
+table.people { width: 100%; border-collapse: collapse; }
+table.people th { text-align: left; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); padding: 6px; border-bottom: 1px solid var(--line); }
+table.people td { padding: 5px 6px; border-bottom: 1px solid #eef1f5; vertical-align: middle; }
+table.people td input, table.people td select { width: 100%; }
+table.people td.ord { white-space: nowrap; width: 70px; }
+table.people td.blk { white-space: nowrap; width: 190px; }
+table.people td.blk input { width: 110px; }
+table.people tr.active td { background: #e8f1fb; }
+table.people tr.noroom td { background: #fff7eb; }
+.in-name { font-weight: 700; }
+input.short { max-width: 160px; }
+.target-add select { flex: 0 1 180px; }
+#import-text { width: 100%; font-family: ui-monospace, Menlo, monospace; font-size: 0.85rem; }
+code, .rcode { background: #eef2f7; padding: 2px 6px; border-radius: 5px; font-size: 0.85rem; font-weight: 700; }
+.rcode { min-width: 60px; text-align: center; }
+
+/* QR karty */
+.qr-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.qr-card { border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+.qr-card h3 { margin: 0 0 8px; font-size: 1rem; }
+.qr-card .qr { width: 160px; height: 160px; }
+.qr-link { font-weight: 600; word-break: break-all; color: var(--violet); font-size: 0.82rem; }
+
+@media (max-width: 900px) {
+  .roombar { position: static; }
+  .queue-col { position: static; }
 }

@@ -13,20 +13,16 @@ export const firebaseConfig = {
 
 // Výchozí texty akce (moderátor je může změnit v Nastavení).
 export const DEFAULT_EVENT = {
-  kicker: "FROM LAB TO MARKET /",
-  title: "BREAKFAST TALKS",
-  subtitle: "Podnikavost ve zdravotnických technologiích",
+  kicker: "",
+  title: "Studentská vědecká konference",
+  subtitle: "Otázky pro přednášející",
   open: true
 };
 
-// Hosté z plakátu – lze nahrát jedním klikem v Nastavení moderátora.
-export const POSTER_GUESTS = [
-  "Mikael Kubista",
-  "Lukáš Peter",
-  "Lenka Šomvárska",
-  "Igor Gembula",
-  "Jan Mužík",
-  "Ondřej Fišer"
+// Výchozí sály – lze vytvořit jedním klikem v Nastavení moderátora (kód = část odkazu ?sal=).
+export const DEFAULT_ROOMS = [
+  { code: "c4", name: "Malý sál C4" },
+  { code: "c1", name: "Velký sál C1" }
 ];
 
 // Minimální odstup mezi dvěma otázkami z jednoho zařízení (musí odpovídat pravidlům databáze).

@@ -2,8 +2,8 @@ import {
   ref, onValue, push, update, set, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import {
-  db, ensureUser, el, timeAgo, eventWithDefaults, sortedTargets, targetName,
-  voteCount, store, toast, GENERAL
+  db, ensureUser, el, timeAgo, eventWithDefaults, sortedTargets, sortedRooms, targetName,
+  targetLabel, targetInScope, questionInScope, roomParam, voteCount, store, toast, GENERAL
 } from "./common.js";
 import { POST_COOLDOWN_MS, MAX_LEN } from "./firebase-config.js";
 
@@ -12,14 +12,63 @@ const $ = (id) => document.getElementById(id);
 const state = {
   uid: null,
   event: eventWithDefaults(null),
+  rooms: {},
+  room: roomParam() || store.get("bt_room", ""),
   targets: {},
   questions: {},
   votes: {},
   loaded: false,
+  roomsLoaded: false,
   mine: new Set(store.get("bt_mine", [])),
   lastPost: store.get("bt_last_post", 0),
   filter: { target: "*", sort: "votes", hideAsked: false, mineOnly: false }
 };
+
+/* ---------- sály a bloky ---------- */
+const hasRooms = () => Object.keys(state.rooms).length > 0;
+const currentRoom = () => (hasRooms() && state.rooms[state.room] ? state.room : "");
+const activeBlock = () => (currentRoom() ? (state.rooms[state.room].activeBlock || "").toString() : "");
+const needsRoom = () => hasRooms() && !currentRoom();
+
+function chooseRoom(id) {
+  state.room = id;
+  store.set("bt_room", id);
+  try {
+    const u = new URL(location.href);
+    u.searchParams.set("sal", id);
+    history.replaceState(null, "", u);
+  } catch { /* ignorovat */ }
+  state.filter.target = "*";
+  refreshAll();
+}
+
+function renderRooms() {
+  const list = sortedRooms(state.rooms);
+  // neplatný sál z adresy nebo paměti; jediný sál vybrat automaticky
+  if (list.length === 1 && !state.rooms[state.room]) state.room = list[0].id;
+  const nav = $("rooms");
+  nav.hidden = list.length < 2;
+  nav.replaceChildren(...list.map((r) => el("button", {
+    type: "button",
+    class: r.id === currentRoom() ? "on" : "",
+    "aria-pressed": r.id === currentRoom() ? "true" : "false",
+    onclick: () => chooseRoom(r.id),
+    text: r.name
+  })));
+  const info = $("block-info");
+  const room = currentRoom() ? state.rooms[currentRoom()] : null;
+  if (room) {
+    info.hidden = false;
+    const ab = activeBlock();
+    info.replaceChildren(
+      list.length < 2 ? el("strong", { text: `${room.name || currentRoom()} · ` }) : "",
+      ab ? "Právě probíhá: " : "",
+      ab ? el("strong", { text: ab }) : "Otázky pro všechny přednášející sálu"
+    );
+  } else {
+    info.hidden = true;
+  }
+}
 
 /* ---------- formulář ---------- */
 const form = $("ask-form");
@@ -35,6 +84,7 @@ textEl.addEventListener("input", () => {
 
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
+  if (needsRoom()) { toast("Nejdřív nahoře vyberte sál.", "error"); return; }
   const text = textEl.value.trim().replace(/\s+\n/g, "\n");
   if (text.length < 3) { toast("Otázka je příliš krátká.", "error"); textEl.focus(); return; }
   if (text.length > MAX_LEN) { toast(`Otázka může mít nejvýše ${MAX_LEN} znaků.`, "error"); return; }
@@ -42,11 +92,18 @@ form.addEventListener("submit", async (e) => {
   if (wait > 0) { toast(`Další otázku můžete poslat za ${Math.ceil(wait / 1000)} s.`, "error"); return; }
   if (!state.uid) { toast("Připojuji se, zkuste to za okamžik.", "error"); return; }
 
+  const target = targetEl.value || GENERAL;
+  const q = { text, target, createdAt: serverTimestamp() };
+  const room = currentRoom();
+  if (room) q.room = room;
+  const block = activeBlock() || (state.targets[target]?.block ?? "").toString().trim();
+  if (block) q.block = block.slice(0, 40);
+
   btn.disabled = true;
   const qid = push(ref(db, "questions")).key;
   try {
     await update(ref(db), {
-      [`questions/${qid}`]: { text, target: targetEl.value || GENERAL, createdAt: serverTimestamp() },
+      [`questions/${qid}`]: q,
       [`authors/${qid}`]: state.uid,
       [`lastPost/${state.uid}`]: serverTimestamp()
     });
@@ -63,7 +120,7 @@ form.addEventListener("submit", async (e) => {
     if (!state.event.open) toast("Příjem otázek je uzavřen.", "error");
     else toast("Odeslání se nepovedlo. Zkuste to prosím znovu za pár sekund.", "error");
   } finally {
-    btn.disabled = !state.event.open;
+    applyFormState();
   }
 });
 
@@ -90,12 +147,16 @@ async function toggleVote(qid) {
 }
 
 /* ---------- vykreslení ---------- */
+function scopedTargets() {
+  return sortedTargets(state.targets).filter((t) => targetInScope(t, currentRoom(), activeBlock()));
+}
+
 function fillTargetSelects() {
-  const list = sortedTargets(state.targets);
+  const list = scopedTargets();
   const keepAsk = targetEl.value;
   targetEl.replaceChildren(
     el("option", { value: GENERAL, text: "Všem (obecná otázka)" }),
-    ...list.map((t) => el("option", { value: t.id, text: t.note ? `${t.name} – ${t.note}` : t.name }))
+    ...list.map((t) => el("option", { value: t.id, text: targetLabel(t) }))
   );
   targetEl.value = [...targetEl.options].some((o) => o.value === keepAsk) ? keepAsk : GENERAL;
 
@@ -115,19 +176,39 @@ function applyEvent() {
   $("ev-kicker").textContent = ev.kicker || "";
   $("ev-title").textContent = ev.title || "";
   $("ev-subtitle").textContent = ev.subtitle || "";
-  document.title = `${ev.title || "Otázky"} – vaše otázky`;
-  const open = ev.open !== false;
-  btn.disabled = !open;
-  textEl.disabled = !open;
-  targetEl.disabled = !open;
+  document.title = `${ev.title || "Otázky"} – otázky`;
+  applyFormState();
+}
+
+function applyFormState() {
+  const open = state.event.open !== false;
+  const blocked = !open || (state.roomsLoaded && needsRoom());
+  btn.disabled = blocked;
+  textEl.disabled = blocked;
+  targetEl.disabled = blocked;
   $("closed-msg").hidden = open;
+  $("pick-room").hidden = !(state.roomsLoaded && needsRoom());
 }
 
 function render() {
   if (!state.loaded) return;
   $("loading").hidden = true;
+  const room = currentRoom();
+  const block = activeBlock();
   const { target, sort, hideAsked, mineOnly } = state.filter;
-  let items = Object.entries(state.questions).map(([id, q]) => ({ id, ...q, votes: voteCount(state.votes, id) }));
+
+  if (state.roomsLoaded && needsRoom()) {
+    $("list").replaceChildren();
+    $("list-count").textContent = "";
+    $("list-scope").textContent = "";
+    $("empty").hidden = false;
+    $("empty").textContent = "Vyberte nahoře sál, otázky se zobrazí podle něj.";
+    return;
+  }
+
+  let items = Object.entries(state.questions)
+    .filter(([, q]) => questionInScope(q, room, block))
+    .map(([id, q]) => ({ id, ...q, votes: voteCount(state.votes, id) }));
   const total = items.length;
   if (target !== "*") items = items.filter((q) => (q.target || GENERAL) === target);
   if (hideAsked) items = items.filter((q) => !q.asked);
@@ -136,6 +217,8 @@ function render() {
     ? (a, b) => b.votes - a.votes || (b.createdAt || 0) - (a.createdAt || 0)
     : (a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
+  const roomName = room ? (state.rooms[room]?.name || room) : "";
+  $("list-scope").textContent = [roomName, block].filter(Boolean).join(" · ");
   $("list-count").textContent = total ? `(${items.length === total ? total : `${items.length} z ${total}`})` : "";
   $("empty").hidden = items.length > 0;
   $("empty").textContent = total ? "Žádná otázka neodpovídá filtru." : "Zatím tu nejsou žádné otázky. Buďte první!";
@@ -167,11 +250,19 @@ function render() {
   }));
 }
 
+function refreshAll() {
+  renderRooms();
+  fillTargetSelects();
+  applyFormState();
+  render();
+}
+
 /* ---------- start ---------- */
 ensureUser().then((user) => {
   state.uid = user.uid;
   onValue(ref(db, "config/event"), (s) => { state.event = eventWithDefaults(s.val()); applyEvent(); });
-  onValue(ref(db, "config/targets"), (s) => { state.targets = s.val() || {}; fillTargetSelects(); render(); });
+  onValue(ref(db, "config/rooms"), (s) => { state.rooms = s.val() || {}; state.roomsLoaded = true; refreshAll(); });
+  onValue(ref(db, "config/targets"), (s) => { state.targets = s.val() || {}; refreshAll(); });
   onValue(ref(db, "votes"), (s) => { state.votes = s.val() || {}; render(); });
   onValue(ref(db, "questions"), (s) => {
     state.questions = s.val() || {};
