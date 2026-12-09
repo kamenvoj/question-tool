@@ -624,10 +624,16 @@ function peopleRows() {
       a.order - b.order || a.name.localeCompare(b.name, "cs"));
 }
 
+/** Píše uživatel právě do pole uvnitř daného prvku? (tlačítka se nepočítají) */
+function isEditing(selector) {
+  const a = document.activeElement;
+  return !!(a && a.closest?.(selector) && (a.tagName === "INPUT" || a.tagName === "SELECT" || a.tagName === "TEXTAREA"));
+}
+
 let peopleDirty = false;
 function renderPeople() {
   if ($("app").hidden) return;
-  if (document.activeElement?.closest?.("#people-body")) { peopleDirty = true; return; } // nepřepisovat během psaní
+  if (isEditing("#people-body")) { peopleDirty = true; return; } // nepřepisovat během psaní
   peopleDirty = false;
   const cur = curRoom();
   const rooms = hasRooms();
@@ -761,7 +767,7 @@ $("import-btn").addEventListener("click", () => {
    ========================================================= */
 function renderRoomsSettings() {
   const list = sortedRooms(state.rooms);
-  if (!document.activeElement?.closest?.("#rooms-list")) {
+  if (!isEditing("#rooms-list")) {
     $("rooms-list").replaceChildren(...list.map((r, i) => el("li", { class: "target" },
       el("code", { class: "rcode", text: r.id }),
       el("input", {
